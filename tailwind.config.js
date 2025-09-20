@@ -27,8 +27,11 @@ export default {
       boxShadow: {
         'card': '0 4px 12px hsla(220, 15%, 15%, 0.1)',
       },
-      fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+      fontSize: {
+        'display': ['3rem', { fontWeight: '700' }],
+        'heading': ['1.5rem', { fontWeight: '600' }],
+        'body': ['1rem', { fontWeight: '400', lineHeight: '1.75' }],
+        'caption': ['0.875rem', { fontWeight: '300' }],
       },
     },
   },

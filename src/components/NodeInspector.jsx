@@ -1,122 +1,132 @@
-import React from 'react';
-import { useFlow } from '../context/FlowContext';
+import React, { useState, useEffect } from 'react'
+import { X, Save } from 'lucide-react'
 
-const NodeInspector = () => {
-  const { selectedNode, updateNodeData } = useFlow();
+const NodeInspector = ({ node, onClose, onUpdate }) => {
+  const [config, setConfig] = useState(node.data.config || {})
 
-  if (!selectedNode) {
-    return (
-      <div className="p-4">
-        <h3 className="text-lg font-semibold text-white mb-4">Inspector</h3>
-        <p className="text-white/60 text-sm">Select a node to edit its properties</p>
-      </div>
-    );
+  useEffect(() => {
+    setConfig(node.data.config || {})
+  }, [node])
+
+  const handleSave = () => {
+    onUpdate(node.id, { config })
+    onClose()
   }
 
-  const handleConfigChange = (key, value) => {
-    updateNodeData(selectedNode.id, {
-      config: { ...selectedNode.data.config, [key]: value }
-    });
-  };
-
   const renderConfigFields = () => {
-    const config = selectedNode.data.config || {};
-    const nodeType = selectedNode.data.type;
-
-    switch (nodeType) {
+    switch (node.data.type) {
       case 'llm':
         return (
-          <>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Provider</label>
-              <select
-                value={config.provider || 'openai'}
-                onChange={(e) => handleConfigChange('provider', e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
-              >
-                <option value="openai">OpenAI</option>
-                <option value="anthropic">Anthropic</option>
-                <option value="google">Google</option>
-              </select>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Prompt
+              </label>
+              <textarea
+                value={config.prompt || ''}
+                onChange={(e) => setConfig({ ...config, prompt: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white placeholder-white/50"
+                rows={4}
+                placeholder="Enter your prompt here..."
+              />
             </div>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Model</label>
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Model
+              </label>
               <select
                 value={config.model || 'gpt-3.5-turbo'}
-                onChange={(e) => handleConfigChange('model', e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
+                onChange={(e) => setConfig({ ...config, model: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white"
               >
                 <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
                 <option value="gpt-4">GPT-4</option>
                 <option value="gpt-4-turbo">GPT-4 Turbo</option>
               </select>
             </div>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Prompt</label>
-              <textarea
-                value={config.prompt || ''}
-                onChange={(e) => handleConfigChange('prompt', e.target.value)}
-                placeholder="Enter your prompt here..."
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white h-24 resize-none"
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Temperature
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="2"
+                step="0.1"
+                value={config.temperature || 0.7}
+                onChange={(e) => setConfig({ ...config, temperature: parseFloat(e.target.value) })}
+                className="w-full"
               />
+              <span className="text-xs text-white/70">{config.temperature || 0.7}</span>
             </div>
-          </>
-        );
-
+          </div>
+        )
+      
       case 'email':
         return (
-          <>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">To</label>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                To Email
+              </label>
               <input
                 type="email"
                 value={config.to || ''}
-                onChange={(e) => handleConfigChange('to', e.target.value)}
+                onChange={(e) => setConfig({ ...config, to: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white placeholder-white/50"
                 placeholder="recipient@example.com"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
               />
             </div>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Subject</label>
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Subject
+              </label>
               <input
                 type="text"
                 value={config.subject || ''}
-                onChange={(e) => handleConfigChange('subject', e.target.value)}
+                onChange={(e) => setConfig({ ...config, subject: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white placeholder-white/50"
                 placeholder="Email subject"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
               />
             </div>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Body</label>
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Message
+              </label>
               <textarea
-                value={config.body || ''}
-                onChange={(e) => handleConfigChange('body', e.target.value)}
+                value={config.message || ''}
+                onChange={(e) => setConfig({ ...config, message: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white placeholder-white/50"
+                rows={4}
                 placeholder="Email content..."
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white h-24 resize-none"
               />
             </div>
-          </>
-        );
-
-      case 'webhook':
+          </div>
+        )
+      
+      case 'api':
         return (
-          <>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">URL</label>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                URL
+              </label>
               <input
                 type="url"
                 value={config.url || ''}
-                onChange={(e) => handleConfigChange('url', e.target.value)}
-                placeholder="https://api.example.com/webhook"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
+                onChange={(e) => setConfig({ ...config, url: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white placeholder-white/50"
+                placeholder="https://api.example.com/endpoint"
               />
             </div>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Method</label>
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Method
+              </label>
               <select
-                value={config.method || 'POST'}
-                onChange={(e) => handleConfigChange('method', e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
+                value={config.method || 'GET'}
+                onChange={(e) => setConfig({ ...config, method: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white"
               >
                 <option value="GET">GET</option>
                 <option value="POST">POST</option>
@@ -124,65 +134,97 @@ const NodeInspector = () => {
                 <option value="DELETE">DELETE</option>
               </select>
             </div>
-          </>
-        );
-
-      case 'condition':
-        return (
-          <>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Operator</label>
-              <select
-                value={config.operator || 'equals'}
-                onChange={(e) => handleConfigChange('operator', e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
-              >
-                <option value="equals">Equals</option>
-                <option value="not_equals">Not Equals</option>
-                <option value="contains">Contains</option>
-                <option value="greater_than">Greater Than</option>
-                <option value="less_than">Less Than</option>
-              </select>
-            </div>
-            <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">Value</label>
-              <input
-                type="text"
-                value={config.value || ''}
-                onChange={(e) => handleConfigChange('value', e.target.value)}
-                placeholder="Comparison value"
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white"
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Headers (JSON)
+              </label>
+              <textarea
+                value={config.headers || '{}'}
+                onChange={(e) => setConfig({ ...config, headers: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white placeholder-white/50"
+                rows={3}
+                placeholder='{"Authorization": "Bearer token"}'
               />
             </div>
-          </>
-        );
-
+          </div>
+        )
+      
+      case 'schedule':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                Schedule Type
+              </label>
+              <select
+                value={config.scheduleType || 'cron'}
+                onChange={(e) => setConfig({ ...config, scheduleType: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white"
+              >
+                <option value="cron">Cron Expression</option>
+                <option value="interval">Interval</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-white mb-1">
+                {config.scheduleType === 'cron' ? 'Cron Expression' : 'Interval (minutes)'}
+              </label>
+              <input
+                type="text"
+                value={config.schedule || ''}
+                onChange={(e) => setConfig({ ...config, schedule: e.target.value })}
+                className="w-full p-2 border border-white/20 rounded bg-white/10 text-white placeholder-white/50"
+                placeholder={config.scheduleType === 'cron' ? '0 0 * * *' : '60'}
+              />
+            </div>
+          </div>
+        )
+      
       default:
         return (
-          <p className="text-white/60 text-sm">No configuration options available for this node type.</p>
-        );
+          <div className="text-white/70 text-sm">
+            No configuration options available for this node type.
+          </div>
+        )
     }
-  };
+  }
 
   return (
-    <div className="p-4">
-      <h3 className="text-lg font-semibold text-white mb-4">Inspector</h3>
-      
-      <div className="mb-6">
-        <h4 className="text-sm font-medium text-white/80 mb-2">Node Details</h4>
-        <div className="bg-white/10 rounded-lg p-3">
-          <p className="text-white text-sm font-medium">{selectedNode.data.label}</p>
-          <p className="text-white/60 text-xs">ID: {selectedNode.id}</p>
-          <p className="text-white/60 text-xs">Type: {selectedNode.data.type}</p>
-        </div>
+    <div className="absolute top-4 right-4 w-80 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-4 z-50">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-white font-semibold">Configure Node</h3>
+        <button
+          onClick={onClose}
+          className="text-white/70 hover:text-white transition-colors"
+        >
+          <X size={20} />
+        </button>
       </div>
-
-      <div>
-        <h4 className="text-sm font-medium text-white/80 mb-3">Configuration</h4>
-        {renderConfigFields()}
+      
+      <div className="mb-4">
+        <div className="text-white text-sm font-medium">{node.data.label}</div>
+        <div className="text-white/60 text-xs">ID: {node.id}</div>
+      </div>
+      
+      {renderConfigFields()}
+      
+      <div className="flex justify-end space-x-2 mt-6">
+        <button
+          onClick={onClose}
+          className="px-3 py-1 text-white/70 hover:text-white transition-colors text-sm"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleSave}
+          className="flex items-center space-x-1 bg-primary text-white px-3 py-1 rounded text-sm hover:bg-primary/90 transition-colors"
+        >
+          <Save size={14} />
+          <span>Save</span>
+        </button>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default NodeInspector;
+export default NodeInspector

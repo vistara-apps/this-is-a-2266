@@ -1,25 +1,20 @@
-import React, { useState, useCallback } from 'react';
-import FlowCanvas from './components/FlowCanvas';
-import Sidebar from './components/Sidebar';
-import Header from './components/Header';
-import { FlowProvider } from './context/FlowContext';
+import React from 'react'
+import FlowBuilder from './components/FlowBuilder'
+import Sidebar from './components/Sidebar'
+import Header from './components/Header'
 
 function App() {
-  const [sidebarView, setSidebarView] = useState('palette');
-
   return (
-    <FlowProvider>
-      <div className="h-screen w-screen flex flex-col overflow-hidden">
-        <Header />
-        <div className="flex flex-1 overflow-hidden">
-          <Sidebar view={sidebarView} onViewChange={setSidebarView} />
-          <div className="flex-1 relative">
-            <FlowCanvas />
-          </div>
+    <div className="h-screen flex flex-col bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500">
+      <Header />
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar />
+        <div className="flex-1 relative">
+          <FlowBuilder />
         </div>
       </div>
-    </FlowProvider>
-  );
+    </div>
+  )
 }
 
-export default App;
+export default App
